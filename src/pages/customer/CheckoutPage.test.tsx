@@ -8,9 +8,11 @@ import { store } from '../../app/store';
 import { addToCart, clearCart } from '../../features/cart/cartSlice';
 import { catalogApi } from '../../features/catalog/catalogApi';
 import { ordersApi } from '../../features/orders/ordersApi';
+import { shopsApi } from '../../features/shops/shopsApi';
 import CheckoutPage from './CheckoutPage';
 
 vi.mock('../../features/catalog/catalogApi', () => ({ catalogApi: { getOne: vi.fn(), list: vi.fn() } }));
+vi.mock('../../features/shops/shopsApi', () => ({ shopsApi: { getMine: vi.fn() } }));
 vi.mock('../../features/orders/ordersApi', () => ({ ordersApi: { checkout: vi.fn(), quote: vi.fn() } }));
 
 beforeEach(() => {
@@ -25,6 +27,7 @@ beforeEach(() => {
     totals: { subtotal: '60.00', discount: '0.00', total: '60.00' },
     canOrder: true,
   });
+  vi.mocked(shopsApi.getMine).mockResolvedValue({ id: 1, name: 'Shiv', shopCode: 'SHIV001', address: null, phone: null, status: 'ACTIVE', onlinePayment: null });
   vi.mocked(ordersApi.checkout).mockResolvedValue({ id: 7, orderNumber: 'SHIV001-ORD-000007' } as never);
 });
 
@@ -49,5 +52,36 @@ describe('checkout', () => {
     expect(screen.queryByText('CART PAGE')).toBeNull();
     expect(store.getState().cart.lines).toEqual([]);
     expect(vi.mocked(ordersApi.checkout).mock.calls[0][0]).toEqual({ items: [{ productId: 2, quantity: '1' }], paymentMethod: 'CASH' });
+  });
+
+  const renderCheckout = () =>
+    render(
+      <Provider store={store}>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <MemoryRouter initialEntries={['/app/checkout']}>
+            <Routes>
+              <Route path="/app/checkout" element={<CheckoutPage />} />
+              <Route path="/app/orders/:id" element={<p>ORDER PAGE</p>} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>
+      </Provider>
+    );
+
+  it('offers UPI only when the shop has set up its UPI ID, and sends ONLINE when chosen', async () => {
+    vi.mocked(shopsApi.getMine).mockResolvedValue({ id: 1, name: 'Shiv', shopCode: 'SHIV001', address: null, phone: null, status: 'ACTIVE', onlinePayment: 'UPI' });
+    store.dispatch(addToCart({ productId: 2, name: 'Rice', unit: 'KG', quantity: '1' }));
+    renderCheckout();
+    await userEvent.click(await screen.findByRole('radio', { name: /UPI/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Place order' }));
+    await screen.findByText('ORDER PAGE');
+    expect(vi.mocked(ordersApi.checkout).mock.calls[0][0].paymentMethod).toBe('ONLINE');
+  });
+
+  it('shows only cash when the shop takes no online payment', async () => {
+    store.dispatch(addToCart({ productId: 2, name: 'Rice', unit: 'KG', quantity: '1' }));
+    renderCheckout();
+    await screen.findByRole('button', { name: 'Place order' });
+    expect(screen.getAllByRole('radio')).toHaveLength(1);
   });
 });

@@ -6,6 +6,7 @@ import { OrderStatusBadge } from '../../components/ui/Badge';
 import { ordersApi } from '../../features/orders/ordersApi';
 import { useAuth } from '../../hooks/useAuth';
 import type { OrderStatus } from '../../features/orders/types';
+import { UpiToCheckList } from './components/UpiCheck';
 
 const STATUS_OPTIONS: OrderStatus[] = ['PLACED', 'ACCEPTED', 'PREPARING', 'READY_FOR_PICKUP', 'COMPLETED', 'CANCELLED'];
 
@@ -26,6 +27,7 @@ export default function OrdersPage() {
   return (
     <div>
       <h1 className="font-display text-4xl font-bold">Orders</h1>
+      {(user?.role === 'SHOP_OWNER' || user?.role === 'SHOP_MANAGER') && <UpiToCheckList />}
 
       <div className="mt-6 flex flex-wrap gap-6">
       <div className="flex flex-col gap-1.5">

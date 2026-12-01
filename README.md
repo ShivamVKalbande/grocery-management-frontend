@@ -182,12 +182,13 @@ Routes under `/app`: home (welcome, search, categories, offers), categories, pro
   transcript to `POST /voice/search`. English only — the backend parser only strips
   English lead-ins like "show me". Hidden automatically where the browser has no
   speech recognition. **Not tested in a real browser or with a real microphone.**
-- **Online payment is switched off by default** (`VITE_ONLINE_PAYMENTS_ENABLED=false`).
-  The backend gateway is still a stub, so an ONLINE order currently can't be paid by
-  anyone (the vendor's cash button is correctly refused for it). Turn the flag on only
-  after wiring a real gateway; the one place to do it on this side is
-  `src/features/payments/gatewayCheckout.ts`. The order page polls while an online
-  payment is pending, since the server only marks it paid when the webhook arrives.
+- **Online payment is UPI straight to each shop.** Checkout offers it only when the
+  shop owner has saved a UPI ID in My shop (`/shops/me` returns `onlinePayment: 'UPI'`).
+  The order page's Pay by UPI panel gets the `upi://pay` link from the server (shop's
+  UPI ID + the order's amount), opens it on a phone and shows it as a QR code on a
+  computer. "I have paid" only tells the shop to check; the order stays PENDING until the
+  owner or a manager taps Payment received. The order page polls every 15 s meanwhile.
+  The old gateway path (`gatewayCheckout.ts`) is kept for later, per-shop Razorpay.
 
 ### Tests
 

@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { MrpSavings } from '../../components/MrpSavings';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
@@ -8,9 +8,9 @@ import { Button } from '../../components/ui/Button';
 import { clearCart } from '../../features/cart/cartSlice';
 import { useCartPricing } from '../../features/cart/useCartPricing';
 import { ordersApi } from '../../features/orders/ordersApi';
+import { shopsApi } from '../../features/shops/shopsApi';
 import { apiErrorMessage } from '../../services/apiClient';
 
-const ONLINE_ENABLED = import.meta.env.VITE_ONLINE_PAYMENTS_ENABLED === 'true';
 
 export default function CheckoutPage() {
   const dispatch = useAppDispatch();
@@ -18,6 +18,9 @@ export default function CheckoutPage() {
   const lines = useAppSelector((s) => s.cart.lines);
   const { priced, totals, loading, hasProblem, isEmpty } = useCartPricing();
   const [method, setMethod] = useState<'CASH' | 'ONLINE'>('CASH');
+  // The shop decides whether online payment is offered (its own UPI ID); the server refuses it otherwise.
+  const { data: shop } = useQuery({ queryKey: ['shops', 'me'], queryFn: shopsApi.getMine, staleTime: 5 * 60_000 });
+  const online = shop?.onlinePayment ?? null;
   // Set before the cart is cleared: clearing re-renders this page before the mutation reports success, and
   // without this the "empty cart" redirect below would win and send the customer to an empty cart, not their order.
   const [placed, setPlaced] = useState(false);
@@ -68,7 +71,11 @@ export default function CheckoutPage() {
           {(
             [
               ['CASH', 'Cash', 'Pay at the shop when you collect.'],
-              ...(ONLINE_ENABLED ? ([['ONLINE', 'Online', 'Pay by UPI/card after placing the order.']] as const) : []),
+              ...(online === 'UPI'
+                ? ([['ONLINE', 'UPI', 'Pay with GPay, PhonePe, Paytm or any UPI app, straight to the shop, after placing the order.']] as const)
+                : online === 'GATEWAY'
+                  ? ([['ONLINE', 'Online', 'Pay by UPI/card after placing the order.']] as const)
+                  : []),
             ] as const
           ).map(([value, label, hint]) => (
             <label key={value} className={`flex cursor-pointer items-start gap-3 rounded-panel border px-4 py-3 ${method === value ? 'border-ink bg-turmeric-tint' : 'border-ink/20 hover:border-ink/50'}`}>

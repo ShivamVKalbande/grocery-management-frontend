@@ -12,6 +12,7 @@ import { shopDetailsSchema, type ShopDetailsValues } from '../../features/shops/
 import { useAuth } from '../../hooks/useAuth';
 import { apiErrorMessage } from '../../services/apiClient';
 import { OrderHandlingSettings } from './components/OrderHandlingSettings';
+import { UpiSettings } from './components/UpiSettings';
 
 /** Owner: the shop's name, address and phone (printed on every bill), and the link / QR code customers register with. */
 export default function ShopSettingsPage() {
@@ -76,6 +77,7 @@ export default function ShopSettingsPage() {
         )}
       </section>
 
+      {(isOwner || user?.role === 'SHOP_MANAGER') && <UpiSettings key={`upi-${shop.upiId ?? ''}-${shop.upiPayeeName ?? ''}`} shop={shop} canEdit={isOwner} />}
       <OrderHandlingSettings key={String(shop.autoAssignOrders)} shop={shop} canEdit={isOwner} />
       <CostAccessSettings key={`costs-${String(shop.staffCanSeeCosts)}`} shop={shop} canEdit={isOwner} />
 

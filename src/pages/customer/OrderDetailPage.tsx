@@ -15,6 +15,7 @@ import { openGatewayCheckout } from '../../features/payments/gatewayCheckout';
 import { paymentsApi } from '../../features/payments/paymentsApi';
 import { apiErrorMessage } from '../../services/apiClient';
 import { stepsText } from '../../features/cart/priceNotes';
+import { UpiPayPanel } from './components/UpiPayPanel';
 
 export default function CustomerOrderDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -29,7 +30,12 @@ export default function CustomerOrderDetailPage() {
     queryFn: () => ordersApi.getOne(orderId),
     enabled: Number.isInteger(orderId),
     // While an online payment is in flight, keep checking: the server marks it paid only when the gateway's webhook lands.
-    refetchInterval: (q) => (q.state.data?.payment?.method === 'ONLINE' && q.state.data.payment.status === 'PENDING' ? 5000 : false),
+    // UPI: the shop confirms by hand, so a slower check is enough.
+    refetchInterval: (q) => {
+      const p = q.state.data?.payment;
+      if (p?.method !== 'ONLINE' || p.status !== 'PENDING' || q.state.data?.status === 'CANCELLED') return false;
+      return p.channel === 'UPI' ? 15_000 : 5000;
+    },
   });
 
   const cancel = useMutation({
@@ -76,6 +82,8 @@ export default function CustomerOrderDetailPage() {
 
   const currentStep = ORDER_STATUS_FLOW.indexOf(order.status);
   const paid = order.payment?.status === 'PAID';
+  const upi = order.payment?.method === 'ONLINE' && order.payment.channel === 'UPI';
+  const saidPaid = !!order.payment?.customerPaidAt;
 
   return (
     <div className="max-w-2xl">
@@ -149,13 +157,20 @@ export default function CustomerOrderDetailPage() {
 
       {order.payment && (
         <p className="mt-6 flex items-center gap-2 text-sm">
-          Payment: {order.payment.method === 'CASH' ? 'Cash at the shop' : 'Online'}
-          <Badge tone={paid ? 'leaf' : order.payment.status === 'FAILED' ? 'brick' : 'turmeric'}>{order.payment.status}</Badge>
+          Payment: {order.payment.method === 'CASH' ? 'Cash at the shop' : upi ? 'UPI to the shop' : 'Online'}
+          <Badge tone={paid ? 'leaf' : order.payment.status === 'FAILED' ? 'brick' : 'turmeric'}>
+            {paid ? 'PAID' : upi && saidPaid ? 'CHECKING' : order.payment.status}
+          </Badge>
         </p>
       )}
 
+      {upi && !paid && order.status !== 'CANCELLED' && <UpiPayPanel orderId={order.id} customerPaidAt={order.payment?.customerPaidAt} />}
+      {upi && paid && order.status === 'CANCELLED' && (
+        <p className="mt-3 text-sm text-ink-soft">This order was cancelled after you paid. The shop will send your money back by UPI.</p>
+      )}
+
       <div className="mt-6 flex flex-wrap gap-3">
-        {order.payment?.method === 'ONLINE' && !paid && order.status !== 'CANCELLED' && (
+        {order.payment?.method === 'ONLINE' && !upi && !paid && order.status !== 'CANCELLED' && (
           <Button variant="turmeric" loading={payOnline.isPending} onClick={() => payOnline.mutate()}>
             Pay online
           </Button>
@@ -170,7 +185,7 @@ export default function CustomerOrderDetailPage() {
             Order again
           </Button>
         )}
-        {order.status === 'PLACED' && (
+        {order.status === 'PLACED' && !(upi && saidPaid) && (
           <Button
             variant="outline"
             className="border-brick text-brick hover:border-brick"
@@ -181,6 +196,9 @@ export default function CustomerOrderDetailPage() {
           </Button>
         )}
       </div>
+      {order.status === 'PLACED' && upi && saidPaid && !paid && (
+        <p className="mt-3 text-sm text-ink-soft">You’ve paid for this order, so to cancel it please ask the shop — they’ll return your money.</p>
+      )}
       {order.status === 'ACCEPTED' && <p className="mt-3 text-sm text-ink-soft">The shop has accepted this order — to cancel now, please contact the shop directly.</p>}
     </div>
   );

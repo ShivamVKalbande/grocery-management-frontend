@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { expensesApi, type ExpenseMonth } from '../../features/expenses/expensesApi';
 import ExpensesPage from './ExpensesPage';
+import { currentMonth } from '../../features/team/salaryApi';
 
 vi.mock('../../features/expenses/expensesApi', async (orig) => ({
   ...(await orig<typeof import('../../features/expenses/expensesApi')>()),
@@ -94,7 +95,7 @@ describe('Expenses', () => {
     const dialog = screen.getByRole('dialog');
     expect((within(dialog).getByLabelText('Amount (₹)') as HTMLInputElement).value).toBe('15000');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Mark paid' }));
-    await waitFor(() => expect(expensesApi.payBill).toHaveBeenCalledWith(7, expect.objectContaining({ month: '2026-11', amount: '15000', method: 'BANK' })));
+    await waitFor(() => expect(expensesApi.payBill).toHaveBeenCalledWith(7, expect.objectContaining({ month: currentMonth(), amount: '15000', method: 'BANK' })));
   });
 
   it('adds a monthly bill', async () => {

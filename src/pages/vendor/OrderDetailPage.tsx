@@ -10,6 +10,8 @@ import { ALLOWED_TRANSITIONS, STATUS_LABEL, type OrderStatus } from '../../featu
 import { paymentsApi } from '../../features/payments/paymentsApi';
 import { apiErrorMessage } from '../../services/apiClient';
 import { OrderAssignment } from './components/OrderAssignment';
+import { UpiCheck } from './components/UpiCheck';
+import { useAuth } from '../../hooks/useAuth';
 import { stepsText } from '../../features/cart/priceNotes';
 
 export default function OrderDetailPage() {
@@ -17,6 +19,8 @@ export default function OrderDetailPage() {
   const orderId = Number(id);
   const justCreated = (useLocation().state as { justCreated?: boolean; paidNow?: boolean } | null)?.justCreated;
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const canConfirmUpi = user?.role === 'SHOP_OWNER' || user?.role === 'SHOP_MANAGER';
 
   const { data: order, isLoading } = useQuery({
     queryKey: ['orders', orderId],
@@ -47,6 +51,9 @@ export default function OrderDetailPage() {
   if (!order) return <p className="text-ink-soft">Order not found.</p>;
 
   const nextSteps = ALLOWED_TRANSITIONS[order.status];
+  const upiWaiting = order.payment?.method === 'ONLINE' && order.payment.channel === 'UPI' && order.payment.status === 'PENDING' && order.status !== 'CANCELLED';
+  const cashButton =
+    order.payment?.status === 'PENDING' && order.status !== 'CANCELLED' && (order.payment.method === 'CASH' || (upiWaiting && !order.payment.customerPaidAt));
 
   return (
     <div className="max-w-2xl">
@@ -78,7 +85,7 @@ export default function OrderDetailPage() {
         Placed {new Date(order.createdAt).toLocaleString()}
         {order.payment && (
           <>
-            · {order.payment.method === 'CASH' ? 'Cash' : 'Online'}
+            · {order.payment.method === 'CASH' ? 'Cash' : order.payment.channel === 'UPI' ? 'UPI' : 'Online'}
             <Badge tone={order.payment.status === 'PAID' ? 'leaf' : order.payment.status === 'FAILED' ? 'brick' : 'turmeric'}>{order.payment.status}</Badge>
           </>
         )}
@@ -131,6 +138,8 @@ export default function OrderDetailPage() {
         <MrpSavings amount={order.mrpSavings} past />
       </div>
 
+      {upiWaiting && <UpiCheck order={order} canConfirm={canConfirmUpi} />}
+
       <div className="mt-8 flex flex-wrap gap-3">
         {order.payment?.status === 'PAID' && (
           <Link to={`/vendor/orders/${order.id}/invoice`} className="inline-flex items-center border border-ink/30 px-5 py-2.5 font-medium hover:border-ink rounded-panel">
@@ -152,9 +161,13 @@ export default function OrderDetailPage() {
           </Button>
         ))}
 
-        {order.payment?.method === 'CASH' && order.payment.status === 'PENDING' && order.status !== 'CANCELLED' && (
-          <Button variant="leaf" loading={cashPaidMutation.isPending} onClick={() => cashPaidMutation.mutate()}>
-            Mark cash payment received
+        {cashButton && (
+          <Button
+            variant={upiWaiting ? 'outline' : 'leaf'}
+            loading={cashPaidMutation.isPending}
+            onClick={() => (!upiWaiting || confirm('The customer paid in cash instead of UPI?')) && cashPaidMutation.mutate()}
+          >
+            {upiWaiting ? 'Paid in cash instead' : 'Mark cash payment received'}
           </Button>
         )}
       </div>

@@ -15,12 +15,17 @@ export interface MyShop extends PublicShop {
   autoAssignOrders?: boolean; // give each new customer order to the least busy staff member
   staffCanSeeCosts?: boolean; // owner's setting: let staff see and enter purchase prices
   youCanSeeCosts?: boolean; // for the person signed in (owner/manager always)
+  onlinePayment?: 'UPI' | 'GATEWAY' | null; // how (and whether) the shop takes online payment
+  upiId?: string | null; // owner and managers only
+  upiPayeeName?: string | null; // owner and managers only
 }
 
 /** How the shop handles orders; owner only. */
 export interface OrderHandlingInput {
   autoAssignOrders?: boolean;
   staffCanSeeCosts?: boolean;
+  upiId?: string | null; // '' or null turns UPI off
+  upiPayeeName?: string | null;
 }
 
 /** What the platform admin sees for each shop. */

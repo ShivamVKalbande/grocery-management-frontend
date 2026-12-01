@@ -83,6 +83,11 @@ export interface Quote {
 export interface OrderPayment {
   method: 'CASH' | 'ONLINE';
   status: 'PENDING' | 'PAID' | 'FAILED';
+  channel?: 'UPI' | 'GATEWAY' | null; // online: UPI straight to the shop, or the gateway. Null for cash.
+  customerPaidAt?: string | null; // the customer tapped "I have paid" — a hint to check, not proof
+  customerRef?: string | null; // UPI reference they typed, if any
+  confirmedAt?: string | null;
+  confirmedBy?: string | null; // shop staff only
 }
 
 export interface OrderDetail {
