@@ -27,6 +27,7 @@ export const VENDOR_NAV: VendorNavItem[] = [
   { label: 'Inventory', to: '/vendor/inventory', roles: ALL, group: 'Stock' },
   { label: 'Stock adjustment', to: '/vendor/stock-adjustment', roles: ALL, group: 'Stock' },
   { label: 'Costs to fill in', to: '/vendor/costs', roles: ALL, costsOnly: true, group: 'Stock' },
+  { label: 'Names to fill in', to: '/vendor/names', roles: MANAGE, group: 'Stock' },
   { label: 'Reports', to: '/vendor/reports', roles: MANAGE, group: 'Money' },
   { label: 'Expenses', to: '/vendor/expenses', roles: MANAGE, group: 'Money' },
   { label: 'Salaries', to: '/vendor/salaries', roles: OWNER, group: 'Money' },

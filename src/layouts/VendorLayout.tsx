@@ -7,6 +7,8 @@ import { useAuth } from '../hooks/useAuth';
 import { useCanSeeCosts } from '../hooks/useCanSeeCosts';
 import { inventoryApi } from '../features/inventory/inventoryApi';
 import { navItemsFor } from './vendorNav';
+import { NamePrefsProvider } from '../features/names/NamePrefsProvider';
+import { NameLanguagePicker } from '../features/names/NameLanguagePicker';
 
 export function VendorLayout() {
   const { logout, user } = useAuth();
@@ -90,10 +92,14 @@ export function VendorLayout() {
     </nav>
   );
 
-  const signOut = (
-    <button type="button" onClick={logout} className="w-full rounded-control px-4 py-2 text-left text-sm text-ink-soft hover:bg-ink/5 hover:text-ink">
-      Sign out
-    </button>
+  // Shown in the sidebar and the drawer, so each copy needs its own id.
+  const signOut = (where: string) => (
+    <>
+      <NameLanguagePicker className="px-2 pb-2" id={`names-${where}`} />
+      <button type="button" onClick={logout} className="w-full rounded-control px-4 py-2 text-left text-sm text-ink-soft hover:bg-ink/5 hover:text-ink">
+        Sign out
+      </button>
+    </>
   );
 
   return (
@@ -105,7 +111,7 @@ export function VendorLayout() {
           {shop?.shopCode && <div className="num mt-1.5 text-sm text-ink-soft">Shop code {shop.shopCode}</div>}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">{menu}</div>
-        <div className="border-t border-ink/10 p-3">{signOut}</div>
+        <div className="border-t border-ink/10 p-3">{signOut('sidebar')}</div>
       </aside>
 
       {/* Phone / tablet: a slim top bar and a drawer. */}
@@ -150,13 +156,15 @@ export function VendorLayout() {
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">{menu}</div>
-            <div className="border-t border-ink/10 p-3">{signOut}</div>
+            <div className="border-t border-ink/10 p-3">{signOut('drawer')}</div>
           </div>
         </div>
       )}
 
       <main className="mx-auto w-full max-w-[84rem] min-w-0 flex-1 px-4 py-6 sm:px-6 md:py-8 lg:px-10 lg:py-10">
-        <Outlet />
+        <NamePrefsProvider>
+          <Outlet />
+        </NamePrefsProvider>
       </main>
     </div>
   );

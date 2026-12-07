@@ -3,7 +3,18 @@ import type { PaginatedResponse } from '../../types/api';
 import type { ImportResult } from './importTypes';
 import type { CreateDiscountInput, CreateProductInput, PriceTier, Product, ProductListFilters, UpdateProductInput } from './types';
 
+/** A product of the shop's own without a Hindi/Marathi name in the shop's languages (GET /products/missing-names). */
+export interface MissingName {
+  id: number;
+  name: string;
+  nameHi: string | null;
+  nameMr: string | null;
+  category: string | null;
+}
+
 export const productsApi = {
+  missingNames: () =>
+    apiClient.get<{ languages: ('hi' | 'mr')[]; total: number; data: MissingName[] }>('/products/missing-names').then((r) => r.data),
   list: (filters: ProductListFilters = {}) =>
     apiClient
       .get<PaginatedResponse<Product>>('/products', {

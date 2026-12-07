@@ -29,6 +29,7 @@ import VoicePage from '../pages/vendor/VoicePage';
 import InventoryPage from '../pages/vendor/InventoryPage';
 import StockAdjustmentPage from '../pages/vendor/StockAdjustmentPage';
 import CostsToFillPage from '../pages/vendor/CostsToFillPage';
+import NamesToFillPage from '../pages/vendor/NamesToFillPage';
 import MasterListPage from '../pages/vendor/MasterListPage';
 import AdminMasterPage from '../pages/admin/AdminMasterPage';
 import StaffDetailPage from '../pages/vendor/StaffDetailPage';
@@ -69,6 +70,7 @@ export function AppRoutes() {
         <Route path="stock-adjustment" element={<StockAdjustmentPage />} />
         {/* Staff reach it only if the owner lets staff see costs; the server checks that. */}
         <Route path="costs" element={<CostsToFillPage />} />
+        <Route path="names" element={<ProtectedRoute allowedRoles={MANAGE_ROLES}><NamesToFillPage /></ProtectedRoute>} />
         <Route path="orders" element={<OrdersPage />} />
         <Route path="orders/:id" element={<OrderDetailPage />} />
         <Route path="orders/:id/invoice" element={<VendorInvoicePage />} />

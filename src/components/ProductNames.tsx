@@ -1,6 +1,9 @@
+import { pickNames } from '../features/names/names';
+import { useNamePrefs } from '../features/names/useNamePrefs';
+
 /**
- * A product's name in English with its Marathi and Hindi names under it, so customers who don't read English
- * can still find what they want. Shows only the names the shop has filled in.
+ * A product's name in the reader's language, with a smaller second name under it (their own choice, else the
+ * shop's: English + मराठी for a new shop). A name the shop hasn't filled in falls back to English.
  */
 export function ProductNames({
   name,
@@ -18,22 +21,24 @@ export function ProductNames({
   className?: string;
   as?: 'div' | 'h3' | 'span';
 }) {
-  const others = [nameMr && { text: nameMr, lang: 'mr' }, nameHi && nameHi !== nameMr && { text: nameHi, lang: 'hi' }].filter(Boolean) as { text: string; lang: string }[];
+  const prefs = useNamePrefs();
+  const n = pickNames({ name, nameHi, nameMr }, prefs);
+  const Second = Tag === 'span' ? 'span' : 'div';
   return (
     <>
-      <Tag className={className}>
-        {name}
-        {size && <span className="ml-1.5 whitespace-nowrap rounded-sm bg-paper-dim px-1.5 py-px align-middle text-xs font-medium text-ink-soft [font-stretch:100%]">{size}</span>}
+      <Tag className={className} lang={n.mainLang}>
+        {n.main}
+        {size && (
+          <span lang="en" className="ml-1.5 whitespace-nowrap rounded-sm bg-paper-dim px-1.5 py-px align-middle text-xs font-medium text-ink-soft [font-stretch:100%]">
+            {size}
+          </span>
+        )}
       </Tag>
-      {others.length > 0 && (
-        <div className="text-sm text-ink-soft">
-          {others.map((o, i) => (
-            <span key={o.lang} lang={o.lang}>
-              {i > 0 && ' · '}
-              {o.text}
-            </span>
-          ))}
-        </div>
+      {n.second && (
+        // Inside a span (a line of text), the second name must be a span too.
+        <Second className="block text-sm text-ink-soft" lang={n.secondLang!}>
+          {n.second}
+        </Second>
       )}
     </>
   );

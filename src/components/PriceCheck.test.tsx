@@ -5,6 +5,8 @@ import { ordersApi } from '../features/orders/ordersApi';
 import type { QuotedLine } from '../features/orders/types';
 import type { Product } from '../features/products/types';
 import { explainLine, PriceCheck } from './PriceCheck';
+import { NamePrefsContext } from '../features/names/namePrefsContext';
+import type { NamePrefs } from '../features/names/names';
 import { ProductNames } from './ProductNames';
 
 vi.mock('../features/orders/ordersApi', () => ({ ordersApi: { quote: vi.fn() } }));
@@ -53,12 +55,26 @@ describe('the price, explained in plain words', () => {
   });
 });
 
-describe('product names in three languages', () => {
-  it('shows the Marathi and Hindi names under the English one, only when filled in', () => {
+describe('product names', () => {
+  it('shows English with Marathi underneath by default, and only names that are filled in', () => {
     const { container, rerender } = render(<ProductNames name="Sugar" nameMr="साखर" nameHi="चीनी" />);
-    expect(container.textContent).toBe('Sugarसाखर · चीनी');
+    expect(container.textContent).toBe('Sugarसाखर');
     expect(container.querySelector('[lang="mr"]')?.textContent).toBe('साखर');
     rerender(<ProductNames name="Rice" nameMr={null} nameHi={null} />);
     expect(container.textContent).toBe('Rice');
+  });
+
+  it("uses the reader's languages, falling back to English when a name is missing", () => {
+    const at = (prefs: NamePrefs, ui: React.ReactNode) => render(<NamePrefsContext.Provider value={prefs}>{ui}</NamePrefsContext.Provider>);
+    const a = at({ main: 'mr', second: 'en' }, <ProductNames name="Sugar" nameMr="साखर" nameHi="चीनी" />);
+    expect(a.container.querySelector('[lang="mr"]')?.textContent).toBe('साखर');
+    expect(a.container.textContent).toBe('साखरSugar');
+    a.unmount();
+    // No Hindi name yet: the English name shows big, and isn't repeated underneath.
+    const b = at({ main: 'hi', second: 'en' }, <ProductNames name="Poha" nameMr="पोहे" />);
+    expect(b.container.textContent).toBe('Poha');
+    b.unmount();
+    const c = at({ main: 'hi', second: 'none' }, <ProductNames name="Sugar" nameMr="साखर" nameHi="चीनी" />);
+    expect(c.container.textContent).toBe('चीनी');
   });
 });

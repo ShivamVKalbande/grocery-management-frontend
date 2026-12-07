@@ -3,6 +3,7 @@ import { Button } from '../../components/ui/Button';
 import { customerApi } from '../../features/customer/customerApi';
 import { discountLabel } from '../../features/cart/priceNotes';
 import { useAuth } from '../../hooks/useAuth';
+import { NameLanguagePicker } from '../../features/names/NameLanguagePicker';
 
 export default function ProfilePage() {
   const { logout } = useAuth();
@@ -25,6 +26,11 @@ export default function ProfilePage() {
         {row('Name', me.name)}
         {row('Mobile', me.mobile)}
         {row('Email', me.email)}
+      </div>
+
+      <div className="mt-6 max-w-xs">
+        <NameLanguagePicker />
+        <p className="mt-1 text-xs text-ink-soft">How product names show for you, on any phone you sign in on.</p>
       </div>
 
       {discounts && discounts.length > 0 && (

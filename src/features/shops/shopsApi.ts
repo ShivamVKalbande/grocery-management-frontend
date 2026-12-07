@@ -1,3 +1,4 @@
+import type { NameLang, SecondLang } from '../names/names';
 import { apiClient } from '../../services/apiClient';
 import type { IssuedTempPassword } from '../../components/TempPasswordCard';
 
@@ -18,6 +19,9 @@ export interface MyShop extends PublicShop {
   onlinePayment?: 'UPI' | 'GATEWAY' | null; // how (and whether) the shop takes online payment
   upiId?: string | null; // owner and managers only
   upiPayeeName?: string | null; // owner and managers only
+  nameLanguage?: NameLang; // the shop's default for product names
+  secondNameLanguage?: SecondLang;
+  names?: { main: NameLang; second: SecondLang; ownChoice: boolean }; // for the person signed in
 }
 
 /** How the shop handles orders; owner only. */
@@ -26,6 +30,8 @@ export interface OrderHandlingInput {
   staffCanSeeCosts?: boolean;
   upiId?: string | null; // '' or null turns UPI off
   upiPayeeName?: string | null;
+  nameLanguage?: NameLang;
+  secondNameLanguage?: SecondLang;
 }
 
 /** What the platform admin sees for each shop. */
@@ -68,6 +74,10 @@ export interface ShopDetailsInput {
 }
 
 export const shopsApi = {
+  /** Your own languages for product names, or { followShop: true } to use the shop's. Anyone, customers too. */
+  setMyNames: (choice: { main: NameLang; second: SecondLang } | { followShop: true }) =>
+    apiClient.put<{ main: NameLang; second: SecondLang; ownChoice: boolean }>('/shops/me/names', choice).then((r) => r.data),
+
   // Public, pre-login — feeds the registration picker and the shop's own registration link / QR code.
   listPublic: () => apiClient.get<{ data: PublicShop[] }>('/shops/public').then((r) => r.data.data),
   getPublic: (shopCode: string) => apiClient.get<PublicShop>(`/shops/public/${encodeURIComponent(shopCode)}`).then((r) => r.data),

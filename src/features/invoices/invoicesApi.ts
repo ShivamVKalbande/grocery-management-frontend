@@ -7,7 +7,7 @@ export interface Invoice {
   shop: { name: string; address: string | null; phone: string | null } | null;
   order: { id: number; orderNumber: string; createdAt: string };
   customer: { name: string; mobile: string | null } | null;
-  items: { productName: string; unit?: string; quantity: string; unitPrice: string; listPrice?: string | null; mrp?: string | null; discount: string; discountSource?: 'OFFER' | 'CUSTOMER' | null; lineTotal: string; priceSteps?: { quantity: string; unitPrice: string; total: string }[] }[];
+  items: { productName: string; productNameHi?: string | null; productNameMr?: string | null; unit?: string; quantity: string; unitPrice: string; listPrice?: string | null; mrp?: string | null; discount: string; discountSource?: 'OFFER' | 'CUSTOMER' | null; lineTotal: string; priceSteps?: { quantity: string; unitPrice: string; total: string }[] }[];
   subtotal: string;
   discountTotal: string;
   grandTotal: string;

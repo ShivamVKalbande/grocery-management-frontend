@@ -1,3 +1,4 @@
+import { ProductNames } from './ProductNames';
 import { useQuery } from '@tanstack/react-query';
 import { MrpSavings } from './MrpSavings';
 import { Link } from 'react-router-dom';
@@ -62,7 +63,9 @@ export function InvoiceView({ orderId, backTo, backLabel }: { orderId: number; b
           <tbody className="divide-y divide-ink/10">
             {invoice.items.map((i, idx) => (
               <tr key={idx}>
-                <td className="py-2">{i.productName}</td>
+                <td className="py-2">
+                  <ProductNames className="" name={i.productName} nameMr={i.productNameMr} nameHi={i.productNameHi} />
+                </td>
                 <td className="num py-2">
                   {i.quantity}
                   {i.unit && <span className="text-ink-soft"> {i.unit}</span>}

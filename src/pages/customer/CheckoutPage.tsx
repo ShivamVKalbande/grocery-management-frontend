@@ -9,6 +9,7 @@ import { clearCart } from '../../features/cart/cartSlice';
 import { useCartPricing } from '../../features/cart/useCartPricing';
 import { ordersApi } from '../../features/orders/ordersApi';
 import { shopsApi } from '../../features/shops/shopsApi';
+import { ProductNames } from '../../components/ProductNames';
 import { apiErrorMessage } from '../../services/apiClient';
 
 
@@ -48,10 +49,11 @@ export default function CheckoutPage() {
       <p className="mt-1 text-ink-soft">You collect your order from the shop — no delivery.</p>
 
       <div className="mt-6 divide-y divide-ink/10 border border-ink/15 rounded-panel overflow-hidden">
-        {priced.map(({ line, total, state }) => (
-          <div key={line.productId} className="flex items-center justify-between px-4 py-3 text-sm">
-            <span>
-              {line.name} <span className="num text-ink-soft">× {line.quantity} {line.unit}</span>
+        {priced.map(({ line, quoted, total, state }) => (
+          <div key={line.productId} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+            <span className="min-w-0">
+              <ProductNames as="span" className="" name={quoted?.name ?? line.name} nameMr={quoted?.nameMr} nameHi={quoted?.nameHi} />
+              <span className="num text-ink-soft">× {line.quantity} {line.unit}</span>
             </span>
             <span className="num">{state === 'ok' ? `₹${total}` : '—'}</span>
           </div>

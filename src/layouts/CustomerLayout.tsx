@@ -4,6 +4,7 @@ import { useAppSelector } from '../app/hooks';
 import { customerApi } from '../features/customer/customerApi';
 import { notificationsApi } from '../features/notifications/notificationsApi';
 import { useAuth } from '../hooks/useAuth';
+import { NamePrefsProvider } from '../features/names/NamePrefsProvider';
 
 export function CustomerLayout() {
   const { logout } = useAuth();
@@ -71,7 +72,9 @@ export function CustomerLayout() {
       </nav>
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:py-8">
-        <Outlet />
+        <NamePrefsProvider>
+          <Outlet />
+        </NamePrefsProvider>
       </main>
 
       {/* Phone: a thumb-reach tab bar. Products and Profile are one tap away from Home and the board. */}

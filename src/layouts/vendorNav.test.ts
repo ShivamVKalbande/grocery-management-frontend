@@ -5,11 +5,11 @@ const labels = (role: Parameters<typeof navItemsFor>[0]) => navItemsFor(role).ma
 
 describe('vendor menu matches what each role is allowed to use', () => {
   it('owners see everything, including Team and My shop', () => {
-    expect(labels('SHOP_OWNER')).toEqual(['Dashboard', 'Notifications', 'New sale', 'Orders', 'Customers', 'Products', 'Inventory', 'Stock adjustment', 'Costs to fill in', 'Reports', 'Expenses', 'Salaries', 'Team', 'Voice', 'My shop']);
+    expect(labels('SHOP_OWNER')).toEqual(['Dashboard', 'Notifications', 'New sale', 'Orders', 'Customers', 'Products', 'Inventory', 'Stock adjustment', 'Costs to fill in', 'Names to fill in', 'Reports', 'Expenses', 'Salaries', 'Team', 'Voice', 'My shop']);
   });
 
   it('managers see everything except Team, which only the owner controls', () => {
-    expect(labels('SHOP_MANAGER')).toEqual(['Dashboard', 'Notifications', 'New sale', 'Orders', 'Customers', 'Products', 'Inventory', 'Stock adjustment', 'Costs to fill in', 'Reports', 'Expenses', 'Voice', 'My shop']);
+    expect(labels('SHOP_MANAGER')).toEqual(['Dashboard', 'Notifications', 'New sale', 'Orders', 'Customers', 'Products', 'Inventory', 'Stock adjustment', 'Costs to fill in', 'Names to fill in', 'Reports', 'Expenses', 'Voice', 'My shop']);
   });
 
   it('staff get only the day-to-day screens, none of the owner-only ones the server would refuse', () => {

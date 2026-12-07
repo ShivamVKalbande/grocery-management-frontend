@@ -367,3 +367,12 @@ Tests: `OrderHandling.test.tsx`, `StockAdjustmentPage.test.tsx`, `ProductCard.te
 Returns/refunds and undoing a completed sale, adding more platform admins from a screen, blocking/deactivating a customer, a way for a walk-in customer to later claim their record when they
 get a phone, a "forgot password" flow for customers, suppliers and purchases, discount history,
 Hindi/Marathi voice, real online payments.
+
+## Product names in the reader's language
+
+`components/ProductNames.tsx` shows every product name on the shop and customer screens: the main name in the reader's
+language and a smaller second name, from `features/names` (`pickNames` falls back to English when a name is missing and
+never repeats a name). The languages come from `GET /shops/me` `names` through `NamePrefsProvider` (wrapped around the
+vendor and customer pages; admin pages use the default English + मराठी). People choose their own with
+`NameLanguagePicker` (customer Profile; bottom of the shop menu); the owner sets the shop default in My shop. Owner and
+managers fill in missing names on **Names to fill in** (`/vendor/names`).
