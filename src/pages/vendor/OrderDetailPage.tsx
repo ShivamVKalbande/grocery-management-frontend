@@ -142,9 +142,14 @@ export default function OrderDetailPage() {
 
       <div className="mt-8 flex flex-wrap gap-3">
         {order.payment?.status === 'PAID' && (
-          <Link to={`/vendor/orders/${order.id}/invoice`} className="inline-flex items-center border border-ink/30 px-5 py-2.5 font-medium hover:border-ink rounded-panel">
-            View bill
-          </Link>
+          <>
+            <Link to={`/vendor/orders/${order.id}/receipt`} className="inline-flex items-center bg-pen px-5 py-2.5 font-medium text-paper hover:bg-pen-deep rounded-panel">
+              Print bill
+            </Link>
+            <Link to={`/vendor/orders/${order.id}/invoice`} className="inline-flex items-center border border-ink/30 px-5 py-2.5 font-medium hover:border-ink rounded-panel">
+              View bill
+            </Link>
+          </>
         )}
         {nextSteps.map((next) => (
           <Button

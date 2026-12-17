@@ -376,3 +376,12 @@ never repeats a name). The languages come from `GET /shops/me` `names` through `
 vendor and customer pages; admin pages use the default English + मराठी). People choose their own with
 `NameLanguagePicker` (customer Profile; bottom of the shop menu); the owner sets the shop default in My shop. Owner and
 managers fill in missing names on **Names to fill in** (`/vendor/names`).
+
+## Thermal bills (2-inch / 3-inch roll printers)
+
+`/vendor/orders/:id/receipt` (outside the vendor menu, shop roles only) shows `components/ThermalReceipt.tsx`: the bill
+in one column, 48 mm wide for 58 mm paper or 72 mm for 80 mm (`features/receipt/paperWidth.ts`; the choice is kept in
+localStorage per device). `printReceipt()` measures the bill and adds `@page { size: <roll>mm <height>mm; margin: 0 }`
+before `window.print()`, so the printer gets one strip the length of the bill. Chrome sends it as an image, so
+Devanagari prints on printers with no Devanagari font. Names use the shop's default languages (the paper goes to the
+customer). Android + Bluetooth printers print through the RawBT print service.

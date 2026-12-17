@@ -8,7 +8,7 @@ import { Button } from './ui/Button';
 import { stepsText } from '../features/cart/priceNotes';
 
 /** The printable bill, shared by the customer app and the shop (counter sales hand over a printed copy). */
-export function InvoiceView({ orderId, backTo, backLabel }: { orderId: number; backTo: string; backLabel: string }) {
+export function InvoiceView({ orderId, backTo, backLabel, receiptTo }: { orderId: number; backTo: string; backLabel: string; receiptTo?: string }) {
   const { data: invoice, isLoading, isError } = useQuery({ queryKey: ['invoice', orderId], queryFn: () => invoicesApi.getForOrder(orderId), retry: false });
   const { data: order } = useQuery({ queryKey: ['orders', orderId], queryFn: () => ordersApi.getOne(orderId) });
 
@@ -21,9 +21,16 @@ export function InvoiceView({ orderId, backTo, backLabel }: { orderId: number; b
         <Link to={backTo} className="text-sm link">
           ← {backLabel}
         </Link>
-        <Button variant="outline" onClick={() => window.print()}>
-          Print / save as PDF
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {receiptTo && (
+            <Link to={receiptTo} className="inline-flex items-center bg-pen px-4 py-2 font-medium text-paper hover:bg-pen-deep rounded-control">
+              Thermal printer
+            </Link>
+          )}
+          <Button variant="outline" onClick={() => window.print()}>
+            Print / save as PDF
+          </Button>
+        </div>
       </div>
 
       <div className="mt-4 border border-ink/20 bg-white p-8 print:border-0 print:p-0 rounded-panel">

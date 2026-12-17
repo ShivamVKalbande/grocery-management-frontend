@@ -30,6 +30,7 @@ import InventoryPage from '../pages/vendor/InventoryPage';
 import StockAdjustmentPage from '../pages/vendor/StockAdjustmentPage';
 import CostsToFillPage from '../pages/vendor/CostsToFillPage';
 import NamesToFillPage from '../pages/vendor/NamesToFillPage';
+import ReceiptPage from '../pages/vendor/ReceiptPage';
 import MasterListPage from '../pages/vendor/MasterListPage';
 import AdminMasterPage from '../pages/admin/AdminMasterPage';
 import StaffDetailPage from '../pages/vendor/StaffDetailPage';
@@ -54,6 +55,15 @@ export function AppRoutes() {
       <Route path="/shop/:shopCode/register" element={<RegisterPage />} />
       <Route path="/shop/:shopCode" element={<RegisterPage />} />
 
+      {/* The thermal bill prints from a page with no menu around it. */}
+      <Route
+        path="/vendor/orders/:id/receipt"
+        element={
+          <ProtectedRoute allowedRoles={['SHOP_OWNER', 'SHOP_MANAGER', 'SHOP_STAFF']}>
+            <ReceiptPage />
+          </ProtectedRoute>
+        }
+      />
       <Route
         path="/vendor"
         element={
